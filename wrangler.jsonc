@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Última modificació: 2026-12-17 10:10 CET
+  // Ha de coincidir amb el nom que li vas posar al Worker al dashboard
+  // de Cloudflare ("laperallimonera"), si no el build falla.
+  "name": "laperallimonera",
+  // Data d'avui en crear aquest fitxer. Es pot actualitzar més endavant,
+  // però no cal tocar-la cada cop.
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  // Entrypoint amb la lògica pròpia (de moment només serveix els assets;
+  // al pas 3 hi afegirem la ruta /api/contact per al formulari).
+  "main": "./src/worker.js",
+  "assets": {
+    // Carpeta que genera `astro build` (astro.config.mjs ja té
+    // output: "static", no cal canviar res de l'Astro).
+    "directory": "./dist",
+    "binding": "ASSETS"
+  }
+}
