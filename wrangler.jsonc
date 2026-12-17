@@ -1,20 +1,23 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // Última modificació: 2026-12-17 10:10 CET
+  // Última modificació: 2026-12-17 (actualitzat per arreglar el 405 del formulari)
   // Ha de coincidir amb el nom que li vas posar al Worker al dashboard
   // de Cloudflare ("laperallimonera"), si no el build falla.
   "name": "laperallimonera",
-  // Data d'avui en crear aquest fitxer. Es pot actualitzar més endavant,
-  // però no cal tocar-la cada cop.
   "compatibility_date": "2026-12-17",
   "compatibility_flags": ["nodejs_compat"],
-  // Entrypoint amb la lògica pròpia (de moment només serveix els assets;
-  // al pas 3 hi afegirem la ruta /api/contact per al formulari).
   "main": "./src/worker.js",
   "assets": {
-    // Carpeta que genera `astro build` (astro.config.mjs ja té
-    // output: "static", no cal canviar res de l'Astro).
     "directory": "./dist",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // Per defecte, Cloudflare serveix els assets estàtics directament
+    // SENSE passar pel worker.js quan la ruta coincideix amb un fitxer
+    // (com "/" -> index.html). Com que els assets estàtics només
+    // accepten GET/HEAD, un POST a "/" (el formulari de contacte)
+    // rebia un 405 abans d'arribar al nostre codi. Amb això forcem que
+    // el worker s'executi sempre per "/", perquè pugui interceptar el
+    // POST; per a tota la resta de rutes es continua servint l'asset
+    // directament (més ràpid).
+    "run_worker_first": ["/"]
   }
 }
