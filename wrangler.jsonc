@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // Última modificació: 2026-12-17 (actualitzat per arreglar el 405 del formulari)
+  // Última modificació: 2026-12-17 11:30 CET
   // Ha de coincidir amb el nom que li vas posar al Worker al dashboard
   // de Cloudflare ("laperallimonera"), si no el build falla.
   "name": "laperallimonera",
@@ -19,5 +19,16 @@
     // POST; per a tota la resta de rutes es continua servint l'asset
     // directament (més ràpid).
     "run_worker_first": ["/"]
+  },
+  // Afegit perquè el dashboard de Cloudflare ho demanava (vas activar
+  // "Workers Logs" manualment): guarda els logs perquè es puguin
+  // repassar més tard des del dashboard, no només en directe.
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    }
   }
 }
