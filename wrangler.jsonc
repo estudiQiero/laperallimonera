@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // Última modificació: 2026-12-17 11:30 CET
+  // Última modificació: 2026-12-18 09:54 CET
   // Ha de coincidir amb el nom que li vas posar al Worker al dashboard
   // de Cloudflare ("laperallimonera"), si no el build falla.
   "name": "laperallimonera",
@@ -10,19 +10,14 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // Per defecte, Cloudflare serveix els assets estàtics directament
-    // SENSE passar pel worker.js quan la ruta coincideix amb un fitxer
-    // (com "/" -> index.html). Com que els assets estàtics només
-    // accepten GET/HEAD, un POST a "/" (el formulari de contacte)
-    // rebia un 405 abans d'arribar al nostre codi. Amb això forcem que
-    // el worker s'executi sempre per "/", perquè pugui interceptar el
-    // POST; per a tota la resta de rutes es continua servint l'asset
-    // directament (més ràpid).
-    "run_worker_first": ["/"]
+    // Abans teníem "run_worker_first": ["/"], però com que el 405 del
+    // formulari persistia malgrat que el fitxer sí s'havia desplegat,
+    // ho canviem a `true` (sense condicions de ruta) per eliminar
+    // qualsevol dubte sobre si el patró "/" es reconeix bé. Això fa
+    // que el worker.js s'executi SEMPRE, per a totes les rutes, i
+    // sigui ell qui decideixi quan delegar a env.ASSETS.fetch(request).
+    "run_worker_first": true
   },
-  // Afegit perquè el dashboard de Cloudflare ho demanava (vas activar
-  // "Workers Logs" manualment): guarda els logs perquè es puguin
-  // repassar més tard des del dashboard, no només en directe.
   "observability": {
     "logs": {
       "enabled": true,
